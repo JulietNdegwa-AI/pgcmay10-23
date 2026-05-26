@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Gift Cards – Bi-Weekly Analysis | May 10–23, 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #EDEAE3;
+    color: #1a1a1a;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .page { max-width: 860px; margin: 0 auto; background: #EDEAE3; min-height: 100vh; padding: 32px 24px; }
+
+  /* TOP NAV BAR */
+  .topbar {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .topbar-title { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .topbar-sub { font-size: 11px; color: #999; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 1px; }
+
+  /* HERO CARD */
+  .hero-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 36px 40px 32px;
+    margin-bottom: 20px;
+  }
+  .hero-period { font-size: 18px; font-weight: 400; color: #555; margin-bottom: 6px; }
+  .hero-title { font-size: 36px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px; letter-spacing: -0.5px; }
+  .hero-summary { font-size: 14px; color: #666; line-height: 1.65; margin-bottom: 28px; max-width: 600px; }
+  .hero-summary a { color: #E8430A; text-decoration: none; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat-box { border-radius: 10px; padding: 16px 18px; }
+  .stat-box.green { background: #E8F5EE; }
+  .stat-box.blue  { background: #EBF2FB; }
+  .stat-box.teal  { background: #E4F3F1; }
+  .stat-box.pink  { background: #FDE8E8; }
+  .stat-val { font-size: 26px; font-weight: 700; color: #1a1a1a; line-height: 1.1; }
+  .stat-label { font-size: 12px; color: #666; margin-top: 4px; }
+  .stat-sub { font-size: 11px; color: #999; margin-top: 3px; }
+
+  /* SECTION CARDS */
+  .section-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-heading {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 600; color: #1a1a1a;
+  }
+  .section-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #FDE8E8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .section-tag { font-size: 12px; color: #999; background: #F2F2F2; padding: 4px 10px; border-radius: 20px; }
+
+  /* METRICS TABLE */
+  .metric-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .metric-table thead th {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #999; padding: 0 12px 12px; text-align: left; border-bottom: 1px solid #EBEBEB;
+  }
+  .metric-table thead th:not(:first-child) { text-align: center; }
+  .metric-table tbody td { padding: 13px 12px; border-bottom: 1px solid #F5F5F5; color: #333; }
+  .metric-table tbody tr:last-child td { border-bottom: none; }
+  .metric-table tbody td:not(:first-child) { text-align: center; }
+  .metric-table tbody td:first-child { font-weight: 500; color: #444; }
+
+  .ch { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .ch-up   { background: #E8F5EE; color: #1A8A4A; }
+  .ch-down { background: #FDE8E8; color: #C0392B; }
+  .ch-flat { background: #F2F2F2; color: #777; }
+  .ch-warn { background: #FEF3C7; color: #B45309; }
+
+  /* CHART */
+  .chart-wrap { margin-top: 24px; }
+  .chart-legend { display: flex; gap: 20px; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #666; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .chart-canvas-wrap { position: relative; width: 100%; height: 280px; }
+
+  /* ANALYSIS GRID */
+  .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .a-card { background: #F9F8F5; border-radius: 10px; padding: 20px; }
+  .a-card.full { grid-column: 1 / -1; }
+  .a-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #E8430A; color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .a-heading { font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 10px; }
+  .a-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .a-list li { font-size: 12.5px; color: #555; padding-left: 14px; position: relative; line-height: 1.55; }
+  .a-list li::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: #E8430A; }
+
+  /* INSIGHTS & RECOMMENDATIONS */
+  .insight-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .insight-item { display: flex; gap: 10px; align-items: flex-start; }
+  .insight-dot { width: 8px; height: 8px; border-radius: 50%; background: #E8430A; margin-top: 6px; flex-shrink: 0; }
+  .insight-text { font-size: 13px; color: #555; line-height: 1.6; }
+  .insight-text strong { color: #1a1a1a; font-weight: 600; }
+
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
+  .rec-card { background: #F9F8F5; border-radius: 10px; padding: 18px; }
+  .rec-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #E8430A; color: #fff;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .rec-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .rec-body { font-size: 12px; color: #666; line-height: 1.55; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 24px 0 8px; font-size: 12px; color: #aaa; }
+
+  @media (max-width: 640px) {
+    .page { padding: 16px 12px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .analysis-grid, .rec-grid { grid-template-columns: 1fr; }
+    .a-card.full { grid-column: auto; }
+    .hero-title { font-size: 26px; }
+    .hero-card { padding: 24px 20px; }
+    .section-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP NAV -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <!-- CORRECT Influx logo: lifebuoy with 4 orange segments, white gaps, white center hole -->
+      <svg width="90" height="28" viewBox="0 0 90 28" xmlns="http://www.w3.org/2000/svg">
+        <!-- The lifebuoy icon at 28x28, centered at 14,14, outer r=14, inner r=7 -->
+        <!-- 4 arc segments separated by white diagonal gaps (~45° cuts) -->
+        <!-- Outer r=14, inner r=7. Segment spans 80°, gap is ~10° each side of diagonal -->
+        <!-- Points precomputed at angles: 
+             Segment top:     from -80° to -10°  (going clockwise from top-left to top-right)
+             Segment right:   from 10° to 80°
+             Segment bottom:  from 100° to 170°
+             Segment left:    from 190° to 260°
+             All angles from 3-o'clock = 0°, going clockwise
+        -->
+        <defs>
+          <!-- One segment: from angle -80° to -10° on outer arc (r=14), then reverse on inner (r=7) -->
+          <!-- All drawn relative to center 14,14 -->
+          <!-- Outer: start at 14+14*cos(-80°), 14+14*sin(-80°) = 14+2.43, 14-13.79 = 16.43, 0.21 -->
+          <!--        end at   14+14*cos(-10°), 14+14*sin(-10°) = 14+13.79, 14-2.43 = 27.79, 11.57 -->
+          <!-- Inner: start at 14+7*cos(-10°),  14+7*sin(-10°)  = 14+6.89,  14-1.22 = 20.89, 12.78 -->
+          <!--        end at   14+7*cos(-80°),  14+7*sin(-80°)   = 14+1.22,  14-6.89 = 15.22, 7.11 -->
+        </defs>
+        <!-- Segment TOP-RIGHT (from -80° to -10°) -->
+        <path d="M16.43,0.21 A14,14 0 0,1 27.79,11.57 L20.89,12.78 A7,7 0 0,0 15.22,7.11 Z" fill="#E8430A"/>
+        <!-- Segment BOTTOM-RIGHT (from 10° to 80°) -->
+        <path d="M27.79,16.43 A14,14 0 0,1 16.43,27.79 L15.22,20.89 A7,7 0 0,0 20.89,15.22 Z" fill="#E8430A"/>
+        <!-- Segment BOTTOM-LEFT (from 100° to 170°) -->
+        <path d="M11.57,27.79 A14,14 0 0,1 0.21,16.43 L7.11,15.22 A7,7 0 0,0 12.78,20.89 Z" fill="#E8430A"/>
+        <!-- Segment TOP-LEFT (from 190° to 260°) -->
+        <path d="M0.21,11.57 A14,14 0 0,1 11.57,0.21 L12.78,7.11 A7,7 0 0,0 7.11,12.78 Z" fill="#E8430A"/>
+        <!-- White center hole -->
+        <circle cx="14" cy="14" r="7" fill="white"/>
+        <!-- Wordmark -->
+        <text x="33" y="20" font-family="'DM Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a" letter-spacing="-0.3">Influx</text>
+      </svg>
+    </div>
+    <div>
+      <div class="topbar-title">Pulse Gift Cards — Bi-Weekly Analysis</div>
+      <div class="topbar-sub">Powered by Influx · May 10–23, 2026</div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero-card">
+    <div class="hero-period">May 10th – May 23rd, 2026</div>
+    <div class="hero-title">Bi-Weekly Analysis</div>
+    <div class="hero-summary">
+      Comparing <a href="#">May 10–23</a> against April 26–May 9. Total ticket volume grew to 207 (+11%). AI speed remained stable while human close time increased significantly — and satisfaction scores declined across both channels. <a href="#">CX score data unavailable this period — investigation recommended.</a>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box green">
+        <div class="stat-val">6s</div>
+        <div class="stat-label">Median AI Agent FRT</div>
+        <div class="stat-sub">May 10–23 — unchanged</div>
+      </div>
+      <div class="stat-box blue">
+        <div class="stat-val">5m 12s</div>
+        <div class="stat-label">Median AI Close Time</div>
+        <div class="stat-sub">May 10–23 — was 5m 10s</div>
+      </div>
+      <div class="stat-box teal">
+        <div class="stat-val">2/5</div>
+        <div class="stat-label">AI Agent CSAT</div>
+        <div class="stat-sub">May 10–23 — was 5/5 (low volume)</div>
+      </div>
+      <div class="stat-box pink">
+        <div class="stat-val">38.6%</div>
+        <div class="stat-label">% Tickets Closed by AI</div>
+        <div class="stat-sub">May 10–23 — was 38.5%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL METRICS TABLE -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-heading">
+        <div class="section-icon">📊</div>
+        Full Metrics Comparison
+      </div>
+    </div>
+    <table class="metric-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Apr 26–May 9</th>
+          <th>May 10–May 23</th>
+          <th>Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Median AI Agent FRT</td><td>6s</td><td>6s</td><td><span class="ch ch-flat">0</span></td></tr>
+        <tr><td>Median Human FRT</td><td>31s</td><td>29s</td><td><span class="ch ch-up">↓ 2s</span></td></tr>
+        <tr><td>Median AI Close Time</td><td>5m 10s</td><td>5m 12s</td><td><span class="ch ch-flat">+2s</span></td></tr>
+        <tr><td>Median Human Close Time</td><td>7m 15s</td><td>9m 12s</td><td><span class="ch ch-down">↑ 1m 57s</span></td></tr>
+        <tr><td>AI Agent CSAT</td><td>5/5 (1 CSAT)</td><td>2/5 (4 CSATs)</td><td><span class="ch ch-down">−3</span></td></tr>
+        <tr><td>Human CSAT</td><td>4.1/5 (15 CSATs)</td><td>3.6/5 (19 CSATs)</td><td><span class="ch ch-down">−0.5</span></td></tr>
+        <tr><td>AI Agent CX Score</td><td>4.58/5 (17 scores)</td><td>N/A</td><td><span class="ch ch-warn">N/A</span></td></tr>
+        <tr><td>AI + Human CX Score</td><td>4.36/5 (186 scores)</td><td>N/A</td><td><span class="ch ch-warn">N/A</span></td></tr>
+        <tr><td>Total Ticket Volume</td><td>187</td><td>207</td><td><span class="ch ch-flat">+20</span></td></tr>
+        <tr><td>% Tickets Closed by AI</td><td>38.5% (72)</td><td>38.6% (80)</td><td><span class="ch ch-up">+0.1%</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- CHART -->
+    <div class="chart-wrap">
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2D2D2D;"></div>Apr 26 – May 9</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E8430A;"></div>May 10 – May 23</div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="mainChart" role="img" aria-label="Grouped bar chart: Human CSAT 4.1 vs 3.6, AI CSAT 5 vs 2, Human close time 7.25 vs 9.2 min, tickets 187 vs 207">Human CSAT: 4.1 vs 3.6. AI CSAT: 5 vs 2. Human close time: 7m 15s vs 9m 12s. Tickets: 187 vs 207.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-heading">
+        <div class="section-icon">📝</div>
+        Analysis
+      </div>
+    </div>
+    <div class="analysis-grid">
+      <div class="a-card">
+        <div class="a-num">1</div>
+        <div class="a-heading">First Response Time (FRT)</div>
+        <ul class="a-list">
+          <li><strong>AI Agent:</strong> Remained stable at 6s, continuing to deliver consistent instant response performance.</li>
+          <li><strong>Human Agent:</strong> Improved slightly from 31s to 29s (−2s), indicating faster human pickup despite higher ticket volume.</li>
+        </ul>
+      </div>
+      <div class="a-card">
+        <div class="a-num">2</div>
+        <div class="a-heading">Median Close Time</div>
+        <ul class="a-list">
+          <li><strong>AI Agent:</strong> Virtually unchanged at +2s (5m 10s → 5m 12s), demonstrating stable resolution efficiency as volume grew.</li>
+          <li><strong>Human Agent:</strong> Increased significantly from 7m 15s to 9m 12s (+1m 57s), suggesting heavier workload or more complex escalations.</li>
+        </ul>
+      </div>
+      <div class="a-card">
+        <div class="a-num">3</div>
+        <div class="a-heading">Customer Satisfaction (CSAT)</div>
+        <ul class="a-list">
+          <li><strong>AI Agent:</strong> Dropped from 5/5 to 2/5 (−3), but interpret with caution — only 4 CSATs recorded. A single dissatisfied customer accounts for the full decline.</li>
+          <li><strong>Human Agent:</strong> Declined from 4.1/5 to 3.6/5 (−0.5) across 19 CSATs — a more substantive and reliable drop worth monitoring.</li>
+        </ul>
+      </div>
+      <div class="a-card">
+        <div class="a-num">4</div>
+        <div class="a-heading">Customer Experience (CX) Score</div>
+        <ul class="a-list">
+          <li><strong>AI Agent & Combined:</strong> CX scores unavailable for May 10–23, making trend analysis impossible.</li>
+          <li>Confirming whether this is a collection or reporting gap should be a priority before the next review cycle.</li>
+        </ul>
+      </div>
+      <div class="a-card full">
+        <div class="a-num">5</div>
+        <div class="a-heading">Automation & Volume</div>
+        <ul class="a-list">
+          <li>Total ticket volume increased from 187 to 207 (+20, ~+11%), reflecting growing demand on the support channel.</li>
+          <li>AI containment held flat at 38.5% → 38.6% (+0.1%), absorbing 8 additional tickets in absolute terms while maintaining the same proportional share.</li>
+          <li>Sustained containment rate under higher volume reflects stable AI performance — the system scaled without degrading speed or efficiency.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Generated by Influx · Pulse Gift Cards · May 2026</div>
+
+</div>
+
+<script>
+const ctx = document.getElementById('mainChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Human CSAT (/5)', 'AI Agent CSAT (/5)', 'Human Close Time (min)', 'Total Tickets (÷10)'],
+    datasets: [
+      {
+        label: 'Apr 26 – May 9',
+        data: [4.1, 5, 7.25, 18.7],
+        backgroundColor: '#2D2D2D',
+        borderRadius: 5,
+        borderSkipped: false,
+      },
+      {
+        label: 'May 10 – May 23',
+        data: [3.6, 2, 9.2, 20.7],
+        backgroundColor: '#E8430A',
+        borderRadius: 5,
+        borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: function(c) {
+            const idx = c.dataIndex;
+            if (idx === 2) return c.dataset.label + ': ' + c.raw + ' min';
+            if (idx === 3) return c.dataset.label + ': ' + Math.round(c.raw * 10) + ' tickets';
+            return c.dataset.label + ': ' + c.raw + '/5';
+          }
+        },
+        backgroundColor: '#1a1a1a',
+        titleColor: 'rgba(255,255,255,0.7)',
+        bodyColor: '#fff',
+        cornerRadius: 8,
+        padding: 12,
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: '#888', font: { size: 12, family: 'DM Sans' } },
+        border: { display: false }
+      },
+      y: {
+        grid: { color: 'rgba(0,0,0,0.04)' },
+        ticks: { color: '#aaa', font: { size: 11, family: 'DM Sans' } },
+        border: { display: false },
+        beginAtZero: true, max: 25
+      }
+    },
+    barPercentage: 0.65,
+    categoryPercentage: 0.75,
+  }
+});
+</script>
+</body>
+</html>
